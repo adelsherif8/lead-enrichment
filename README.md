@@ -74,3 +74,7 @@ app/
 run.py         batch CLI over a CSV/XLSX
 data/sample_leads.csv   messy Data Axle-style sample
 ```
+
+---
+
+Built by **Adel Atya**, AI engineer: AI voice agents, agentic systems and automation for businesses. [adelatya.com](https://adelatya.com)
