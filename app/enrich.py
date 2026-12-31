@@ -24,9 +24,16 @@ def client() -> OpenAI:
         _client = OpenAI()
     return _client
 
+def _current(name, new):
+    """OpenAI shuts the GPT-4o and GPT-4.1 families down on 14 January 2027; never call one, even if an old env var names it."""
+    return new if not name or name.startswith(("gpt-4o", "gpt-4.1", "gpt-4-", "tts-1")) else name
 
-SEARCH_MODEL = os.getenv("OPENAI_SEARCH_MODEL", "gpt-4o")
-STRUCT_MODEL = os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini")
+
+# These models reason by default. Off keeps the demo fast and is what allows a temperature and tools.
+NO_REASONING = {"reasoning_effort": "none"}
+
+SEARCH_MODEL = _current(os.getenv("OPENAI_SEARCH_MODEL"), "gpt-6-luna")
+STRUCT_MODEL = _current(os.getenv("OPENAI_CHAT_MODEL"), "gpt-6-luna")
 
 
 def _research(lead: CleanLead) -> Tuple[str, List[str]]:
@@ -43,7 +50,8 @@ def _research(lead: CleanLead) -> Tuple[str, List[str]]:
     )
     r = client().responses.create(
         model=SEARCH_MODEL,
-        tools=[{"type": "web_search_preview"}],
+        tools=[{"type": "web_search"}],
+        extra_body={"reasoning": {"effort": "low"}},
         input=prompt,
     )
     urls: List[str] = []
@@ -80,6 +88,7 @@ def _structure(lead: CleanLead, notes: str, urls: List[str]) -> Enrichment:
     resp = client().chat.completions.create(
         model=STRUCT_MODEL,
         temperature=0,
+        extra_body=NO_REASONING,
         response_format={"type": "json_object"},
         messages=[{"role": "system", "content": _STRUCT_SYS}, {"role": "user", "content": instr}],
     )

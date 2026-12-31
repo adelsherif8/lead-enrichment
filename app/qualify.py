@@ -13,10 +13,10 @@ import os
 
 from openai import OpenAI
 
-from app.enrich import client
+from app.enrich import NO_REASONING, STRUCT_MODEL, client
 from app.schema import CleanLead, Enrichment, Qualification
 
-MODEL = os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini")
+MODEL = STRUCT_MODEL
 
 _SYS = (
     "You are a lead qualification analyst for an acquisition/origination platform that buys "
@@ -53,6 +53,7 @@ def qualify(lead: CleanLead, enr: Enrichment) -> Qualification:
     resp = client().chat.completions.create(
         model=MODEL,
         temperature=0,
+        extra_body=NO_REASONING,
         response_format={"type": "json_object"},
         messages=[{"role": "system", "content": _SYS}, {"role": "user", "content": instr}],
     )
